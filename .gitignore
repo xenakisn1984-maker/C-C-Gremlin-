@@ -17,3 +17,9 @@ local.properties
 .env
 debug.keystore
 .memories.json
+
+# local build tooling (JDK/SDK bootstrap for this machine)
+.tools/
+setup_and_build.sh
+build_launcher.bat
+build_setup.log
