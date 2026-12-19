@@ -446,7 +446,9 @@ class ExampleRobolectricTest {
         val offlineConfig = com.example.data.local.ChatterboxTtsConfigEntity(
             baseUrl = "http://127.0.0.1:1"
         )
-        val pingResult = client.fetchVoicesAndPing(offlineConfig)
+        // Hermetic: no port-fallback candidates, so a locally running Chatterbox on :8810 cannot
+        // shadow the offline probe.
+        val pingResult = client.fetchVoicesAndPing(offlineConfig, extraCandidatePorts = emptyList())
         org.junit.Assert.assertTrue(pingResult.isFailure)
         org.junit.Assert.assertTrue(
             pingResult.exceptionOrNull()?.message.orEmpty().contains("Chatterbox TTS server unreachable")

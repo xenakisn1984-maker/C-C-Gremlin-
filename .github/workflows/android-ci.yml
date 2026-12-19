@@ -40,6 +40,9 @@ jobs:
       - name: Run unit tests (incl. Robolectric acceptance tests)
         run: ./gradlew testDebugUnitTest --stacktrace
 
+      - name: Build signed release APK (R8 + resource shrinking; keystore committed to repo)
+        run: ./gradlew assembleRelease --stacktrace
+
       - name: Upload test results
         if: always()
         uses: actions/upload-artifact@v4
@@ -53,3 +56,10 @@ jobs:
         with:
           name: app-debug
           path: app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Upload signed release APK
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-release
+          path: app/build/outputs/apk/release/app-release.apk

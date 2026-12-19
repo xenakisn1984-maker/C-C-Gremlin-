@@ -23,3 +23,7 @@ debug.keystore
 setup_and_build.sh
 build_launcher.bat
 build_setup.log
+dist/
+tier1_verify.log
+tier1_build.bat
+tier1_run_verify.bat

@@ -593,7 +593,7 @@ class CrV3BridgeAcceptanceTest {
         )
         val gradleJson = JSONObject(gradleRaw)
         assertFalse("Reading app/build.gradle.kts must succeed: $gradleRaw", gradleJson.has("error"))
-        assertTrue(gradleJson.getString("content").contains("com.aistudio.comfychair.kxmpzq"))
+        assertTrue(gradleJson.getString("content").contains("com.xenakis.comfychair"))
 
         val kotlinRaw = vm.executeToolCall(
             LlmToolCall(

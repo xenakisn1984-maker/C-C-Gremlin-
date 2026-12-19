@@ -31,7 +31,6 @@ Your mobile ComfyUI studio. Connect to a self-hosted [ComfyUI](https://github.co
 | --- | --- |
 | Android | 7.0+ (API 24) |
 | ComfyUI server | Any recent version, started with `--listen` so your phone can reach it on the LAN |
-| Gemini API key | Optional — only needed for AI-assisted features; configured via `.env` (see below) |
 
 ## Building locally
 
@@ -44,15 +43,19 @@ Prerequisites: **JDK 21**, Android SDK (platform 36, build-tools 35/36), and Gra
 
 Open in Android Studio (Koala or newer, for AGP 9.x) and run the `app` module.
 
-### Gemini API key (optional)
+### About `.env` / Gemini
 
-Copy `.env.example` to `.env` and set your key:
+The app has **no server-side AI dependency**: LLM chat runs against your own [LM Studio](https://lmstudio.ai) server and TTS uses a local Chatterbox instance — no API key required. The `GEMINI_API_KEY` entry in `.env.example` is a leftover from the Google AI Studio template (the secrets plugin would package it into `BuildConfig`) and is not currently used by any app code.
+
+## Release builds
+
+Release APKs are signed with the committed upload keystore (`my-upload-key.jks`, alias `upload`; store/key password `comfychair-release` — overridable via `STORE_PASSWORD` / `KEY_PASSWORD` env vars) and minified with R8 + resource shrinking:
 
 ```bash
-GEMINI_API_KEY=your_key_here
+./gradlew assembleRelease   # -> app/build/outputs/apk/release/app-release.apk
 ```
 
-The [secrets Gradle plugin](https://github.com/mikepenz/gradle-secrets-plugin) packages it into `BuildConfig`. Without a key, AI-assisted features are disabled but the ComfyUI client works normally. `.env` is git-ignored.
+The application ID is `com.xenakis.comfychair`. Note: because the keystore and its password live in this repo, anyone with read access can sign updates under this identity — fine for GitHub Releases distribution, but move them to CI secrets before publishing to Google Play. Smoke-test a release APK on device before distributing (unit tests run against unminified debug builds).
 
 ## Project layout
 
@@ -78,4 +81,4 @@ This project was generated and iterated with [Google AI Studio](https://aistudio
 
 ## License
 
-No license file has been added to this repository yet — add one (e.g. MIT) before sharing or publishing.
+This project is licensed under the [MIT License](LICENSE).

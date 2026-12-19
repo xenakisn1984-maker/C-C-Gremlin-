@@ -2,5 +2,5 @@
   "name": "ComfyChair",
   "description": "Native Material 3 Android client for ComfyUI with node graph editing, mask painting, queue management, and offline gallery.",
   "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+  "majorCapabilities": []
 }

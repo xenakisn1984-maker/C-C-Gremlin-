@@ -19,6 +19,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
+import org.junit.Assume
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -552,6 +553,15 @@ class AutonomousToolingEnhancementsAcceptanceTest {
     // -------------------------------------------------------------------------
     @Test
     fun c6_chatterboxPing_autoDiscoversPort8810FromStale8345_persistsBaseUrlAndSurfacesLastError() {
+        // Hermeticity guard: this test verifies port-fallback discovery (stale :8345 -> live :8810) and
+        // binds a mock to fixed port 8810, so it requires exclusive use of ports 8810/8345. If a local
+        // Chatterbox TTS server or LM Studio is running on those ports, the probe's fallback candidates
+        // would hit them and these assertions become environment-dependent (green in CI, red locally).
+        val candidatePortsFree = listOf(8810, 8345).all { port ->
+            runCatching { ServerSocket(port).use {} }.isSuccess
+        }
+        // JUnit 4 Assume has no message overload; the comment above explains why this skips.
+        Assume.assumeTrue(candidatePortsFree)
         composeRule.waitForIdle()
         val vm = viewModel()
 

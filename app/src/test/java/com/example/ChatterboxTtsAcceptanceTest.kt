@@ -210,7 +210,13 @@ class ChatterboxTtsAcceptanceTest {
                 voiceId = "Gianna.wav",
                 exaggeration = 0.65f
             )
-            val autoProbe = client.probeServerAndFetchVoices(nativeCfg, allowDialectAutoDetect = true)
+            // Hermetic: disable port-fallback candidates so a locally running Chatterbox/LM Studio on
+            // 8810/8345 cannot shadow the mock (port fallback discovery is covered by c6).
+            val autoProbe = client.probeServerAndFetchVoices(
+                nativeCfg,
+                allowDialectAutoDetect = true,
+                extraCandidatePorts = emptyList()
+            )
             assertTrue("Expected auto-detect probe success: ${autoProbe.exceptionOrNull()}", autoProbe.isSuccess)
             assertEquals(ChatterboxTtsClient.DIALECT_OPENAI_COMPATIBLE, autoProbe.getOrThrow().resolvedDialect)
             assertTrue(autoProbe.getOrThrow().autoDetectedDialect)

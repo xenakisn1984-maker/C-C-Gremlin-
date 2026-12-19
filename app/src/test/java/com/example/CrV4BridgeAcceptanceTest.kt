@@ -600,7 +600,9 @@ class CrV4BridgeAcceptanceTest {
                 baseUrl = "http://127.0.0.1:$port",
                 voiceId = "Emily.wav"
             )
-            val pingErr = client.fetchVoicesAndPing(openAiConfig).exceptionOrNull()
+            // Hermetic probes (no port-fallback candidates): a locally running Chatterbox/LM Studio on
+            // 8810/8345 must not shadow the mock or make "unreachable" assertions environment-dependent.
+            val pingErr = client.fetchVoicesAndPing(openAiConfig, extraCandidatePorts = emptyList()).exceptionOrNull()
             assertNotNull("Expected failure when /v1/* returns 404", pingErr)
             assertTrue(
                 "HTTP 404 must report 'server responded, route not found (HTTP 404)': ${pingErr!!.message}",
@@ -621,7 +623,7 @@ class CrV4BridgeAcceptanceTest {
             // 2. E-1a: Real closed port (connection refused) must report 'server unreachable'
             val closedPort = ServerSocket(0).use { it.localPort }
             val unreachableCfg = openAiConfig.copy(baseUrl = "http://127.0.0.1:$closedPort")
-            val connErr = client.fetchVoicesAndPing(unreachableCfg).exceptionOrNull()
+            val connErr = client.fetchVoicesAndPing(unreachableCfg, extraCandidatePorts = emptyList()).exceptionOrNull()
             assertNotNull("Expected failure on closed port", connErr)
             assertTrue(
                 "Closed port must report 'server unreachable': ${connErr!!.message}",
@@ -630,7 +632,7 @@ class CrV4BridgeAcceptanceTest {
 
             // 3. E-1b: Switching dialect to flat_chatterbox succeeds end-to-end via /health and /speak
             val flatConfig = openAiConfig.copy(dialect = ChatterboxTtsClient.DIALECT_FLAT_CHATTERBOX)
-            val flatPing = client.fetchVoicesAndPing(flatConfig)
+            val flatPing = client.fetchVoicesAndPing(flatConfig, extraCandidatePorts = emptyList())
             assertTrue("flat_chatterbox ping via /health must succeed: ${flatPing.exceptionOrNull()}", flatPing.isSuccess)
 
             val flatSynth = client.synthesizeSpeechToFile("Testing flat Chatterbox speech!", flatConfig)

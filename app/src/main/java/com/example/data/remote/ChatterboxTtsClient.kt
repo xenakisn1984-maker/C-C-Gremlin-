@@ -100,12 +100,14 @@ class ChatterboxTtsClient(
      */
     suspend fun fetchVoicesAndPing(
         config: ChatterboxTtsConfigEntity,
-        activeLmNode: LmLinkNodeEntity? = null
+        activeLmNode: LmLinkNodeEntity? = null,
+        extraCandidatePorts: List<Int> = CANDIDATE_PORTS
     ): Result<Pair<List<String>, Long>> {
         return probeServerAndFetchVoices(
             config = config,
             activeLmNode = activeLmNode,
-            allowDialectAutoDetect = false
+            allowDialectAutoDetect = false,
+            extraCandidatePorts = extraCandidatePorts
         ).map { it.voices to it.latencyMs }
     }
 
@@ -113,11 +115,17 @@ class ChatterboxTtsClient(
      * Probes the Chatterbox server, discovers both predefined voices and cloned reference files,
      * optionally reads `/api/model-info`, and when `allowDialectAutoDetect` is true, automatically
      * falls back to the other Chatterbox dialects if the configured dialect returns HTTP 404/405.
+     *
+     * `extraCandidatePorts` controls which same-host port fallbacks are tried after the primary URL
+     * fails (default: [CANDIDATE_PORTS]). Pass an empty list for hermetic probes that must only hit
+     * the configured URL - e.g. unit tests running on a machine where a local Chatterbox/LM Studio
+     * instance is already listening on 8810/8345.
      */
     suspend fun probeServerAndFetchVoices(
         config: ChatterboxTtsConfigEntity,
         activeLmNode: LmLinkNodeEntity? = null,
-        allowDialectAutoDetect: Boolean = true
+        allowDialectAutoDetect: Boolean = true,
+        extraCandidatePorts: List<Int> = CANDIDATE_PORTS
     ): Result<ChatterboxServerProbeResult> = withContext(Dispatchers.IO) {
         val preferredDialect = normalizeDialect(config.dialect)
         val dialectsToTry = if (allowDialectAutoDetect) {
@@ -131,7 +139,12 @@ class ChatterboxTtsClient(
             listOf(preferredDialect)
         }
 
-        val candidates = resolveCandidateBaseUrls(config, activeLmNode, includePortFallbacks = true)
+        val candidates = resolveCandidateBaseUrls(
+            config,
+            activeLmNode,
+            includePortFallbacks = true,
+            extraCandidatePorts = extraCandidatePorts
+        )
         val probeClient = okHttpClient.newBuilder()
             .connectTimeout(2500, TimeUnit.MILLISECONDS)
             .readTimeout(6000, TimeUnit.MILLISECONDS)
